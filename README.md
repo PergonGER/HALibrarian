@@ -67,10 +67,7 @@ IP-Zertifikate (seit 2025) gelten nur für öffentliche IPs. Kostenlose
 Alternative: eigene (Sub-)Domain (z. B. via DuckDNS) + HAs
 Let's-Encrypt-Add-on.
 
-## Entwicklungsprozess mit Jules
+## Entwicklungsprozess
 
-Feature-Sessions (siehe oben) werden über GitHub-Issues mit dem Label
-`Jules` an den autonomen Coding-Agenten Jules delegiert; kleinere
-Korrekturen erledigt Claude direkt. Ablauf, Rollen und gelernte
-Regeln (u. a. zur Vermeidung überlappender Sessions) stehen in
-[`docs/jules-collaboration-playbook.md`](docs/jules-collaboration-playbook.md).
+Eine KI schreibt die Änderung als Pull Request, eine zweite prüft sie, gibt
+sie frei und merged. Regeln: [`AGENTS.md`](AGENTS.md).

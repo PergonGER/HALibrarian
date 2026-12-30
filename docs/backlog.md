@@ -1,8 +1,8 @@
 # Backlog
 
 Ideen und Anforderungen, die bewusst noch nicht umgesetzt wurden — zur
-Berücksichtigung bei der nächsten passenden Erweiterung (Jules-Issue
-oder direkter Fix). Kein Roadmap-Dokument mit Reihenfolge/Priorität,
+Berücksichtigung bei der nächsten passenden Erweiterung (Ablauf:
+`AGENTS.md`). Kein Roadmap-Dokument mit Reihenfolge/Priorität,
 nur eine Merkliste, damit nichts verloren geht.
 
 ## Erledigt
