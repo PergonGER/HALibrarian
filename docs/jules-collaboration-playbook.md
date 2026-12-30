@@ -1,5 +1,7 @@
 # Playbook: Zusammenarbeit mit Jules (Google Labs) via GitHub
 
+> **Historisch.** Google hat Jules eingestellt. Dieses Dokument ist nur noch Vorfallsprotokoll, seine Regeln und offenen Punkte gelten nicht mehr. Es gilt der Ablauf mit zwei KIs in [`AGENTS.md`](../AGENTS.md).
+
 Stand: 2026-09-09. Dieses Dokument fasst zusammen, wie das Projekt "HA Library Tracker" mit dem autonomen Coding-Agenten **Jules** (Google Labs) über GitHub organisiert wird, welche Rollen Claude (ich) und Jules dabei haben, und welche Regeln gelten, um Überschneidungen und Datenverlust zu vermeiden.
 
 Übernommen und angepasst aus dem entsprechenden Playbook im "Build Guide Merc"-Repo (Stand 2026-09-08), wo mehrere der unten genannten Regeln aus real aufgetretenen Vorfällen entstanden sind (siehe Abschnitt 5). Zweck: Dieses Dokument als Kontext in eine andere Chat-Session mitnehmen, damit dort nicht bei null angefangen werden muss.
