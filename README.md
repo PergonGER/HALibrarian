@@ -1,32 +1,32 @@
 # HA Library Tracker
 
 Custom Home Assistant integration (HACS-kompatibel) zur Verwaltung der
-eigenen Buchsammlung: Katalogisieren per ISBN-Scan, Bewertungen,
-Wunschliste und automatische Benachrichtigungen bei Neuerscheinungen
-favorisierter Autoren.
+eigenen Buchsammlung: Katalogisieren per ISBN-Scan oder Textsuche,
+Status- und Bewertungsverwaltung, Serien, Wunschliste und ein
+periodischer Check auf Neuerscheinungen favorisierter Autoren.
 
-## Status
+## Funktionsumfang
 
-**Session 1 (aktuell):** Grundgerüst der Integration + Custom Panel.
+- **Bücher katalogisieren** per ISBN-Scan (Kamera), ISBN-Eingabe oder
+  Textsuche; Metadaten über die Google Books API (optional mit eigenem
+  API-Key) mit Fallback auf Open Library.
+- **Status** pro Buch: gelesen / ungelesen / Wunschliste, dazu
+  Bewertungen für Bücher und Autoren.
+- **Serien**: Zuordnung über Serien-ID und Bandnummer, plus
+  KI-gestützter Serien-Lookup über die HA `ai_task`-Infrastruktur.
+- **Duplikat-Prüfung** gegen den eigenen Bestand (ISBN, sonst
+  Titel + Autor).
+- **Cover**: per URL oder als Datei-Upload (lokal abgelegt).
+- **Autoren-Check**: periodischer Hintergrund-Job (Intervall
+  einstellbar, 1–168 h) sucht neue Titel favorisierter Autoren und
+  legt sie in die dauerhafte Liste "Neu entdeckt" im Panel (mit
+  "Ignorieren"-Funktion). Es werden bewusst keine Push-
+  Benachrichtigungen verschickt.
+- **Eigenes Panel** ("Library Tracker" in der Seitenleiste) mit den
+  Tabs Bücher, Autoren, ISBN-Scanner und Neu entdeckt.
 
-- `custom_components/library_tracker/` – die Integration
-  (`manifest.json`, `__init__.py`, `config_flow.py`, `const.py`)
-- Registrierung eines eigenen Menüpunkts ("Library Tracker") in der
-  HA-Seitenleiste, der ein statisches Platzhalter-Frontend lädt
-  (`panel/index.html`, `.css`, `.js`) – als schlankes Iframe-Panel ohne
-  eigenen JS-Build.
-- UI-Config-Flow zur Einrichtung: optionaler Google Books API-Key
-  (Fallback: Open Library API), Notify-Service für Alerts, Intervall
-  für den Autoren-Check.
-
-Kommende Ausbaustufen (siehe Projekt-Blueprint):
-
-1. Backend-Logik, SQLite-Datenbank (inkl. Bewertungs-Spalte) und
-   WebSocket-Commands, Anbindung Google Books / Open Library.
-2. Frontend-UI (Material Design), Kamera-basierter ISBN-Scanner,
-   interaktive 1–5-Sterne-Bewertung.
-3. Asynchroner Hintergrund-Job für Autoren-Tracking und
-   HA-Benachrichtigungen bei Neuerscheinungen.
+Die Daten liegen in der SQLite-Datenbank `library_tracker.db` im
+Home-Assistant-Konfigurationsverzeichnis (`<config>`).
 
 ## Installation (Entwicklung)
 
@@ -36,6 +36,9 @@ Kommende Ausbaustufen (siehe Projekt-Blueprint):
 3. Einstellungen → Geräte & Dienste → Integration hinzufügen →
    "HA Library Tracker" suchen und einrichten.
 4. In der Seitenleiste erscheint der Menüpunkt "Library Tracker".
+
+Beim Einrichten lassen sich ein optionaler Google Books API-Key und
+das Intervall für den Autoren-Check setzen.
 
 ## Nach einem Update (HACS oder manuell)
 
@@ -50,7 +53,7 @@ weiter eine alte, zwischengespeicherte Version von
 `library-tracker-panel.js` verwenden. Anschließend die App/den Browser-
 Tab einmal neu laden, damit die neue Panel-Registrierung dort ankommt.
 
-## Hinweis zum Kamera-Scanner (ab Session 3)
+## Hinweis zum Kamera-Scanner
 
 Der Barcode-Scanner nutzt `getUserMedia` und benötigt daher einen
 "secure context" – also HTTPS (z. B. via Nabu Casa oder eigenes
