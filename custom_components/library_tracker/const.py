@@ -4,7 +4,6 @@ DOMAIN = "library_tracker"
 
 # Config entry / options keys
 CONF_GOOGLE_BOOKS_API_KEY = "google_books_api_key"
-CONF_NOTIFY_SERVICE = "notify_service"
 CONF_AUTHOR_CHECK_INTERVAL = "author_check_interval_hours"
 
 DEFAULT_AUTHOR_CHECK_INTERVAL = 24  # hours

@@ -12,7 +12,6 @@ from homeassistant.core import callback
 from .const import (
     CONF_AUTHOR_CHECK_INTERVAL,
     CONF_GOOGLE_BOOKS_API_KEY,
-    CONF_NOTIFY_SERVICE,
     DEFAULT_AUTHOR_CHECK_INTERVAL,
     DOMAIN,
 )
@@ -25,10 +24,6 @@ def _schema(defaults: dict[str, Any] | None = None) -> vol.Schema:
             vol.Optional(
                 CONF_GOOGLE_BOOKS_API_KEY,
                 default=defaults.get(CONF_GOOGLE_BOOKS_API_KEY, ""),
-            ): str,
-            vol.Optional(
-                CONF_NOTIFY_SERVICE,
-                default=defaults.get(CONF_NOTIFY_SERVICE, "notify.notify"),
             ): str,
             vol.Optional(
                 CONF_AUTHOR_CHECK_INTERVAL,
@@ -73,7 +68,7 @@ class LibraryTrackerConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class LibraryTrackerOptionsFlow(OptionsFlow):
-    """Handle options for HA Library Tracker (edit API key / notify target)."""
+    """Handle options for HA Library Tracker (edit API key / check interval)."""
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         self._config_entry = config_entry

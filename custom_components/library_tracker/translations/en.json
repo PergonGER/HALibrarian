@@ -6,7 +6,6 @@
         "description": "The Google Books API key is optional. Without a key (or if Google finds nothing) the integration automatically falls back to the Open Library API.",
         "data": {
           "google_books_api_key": "Google Books API key (optional)",
-          "notify_service": "Notify service for new-release alerts (e.g. notify.mobile_app_phone)",
           "author_check_interval_hours": "Author check interval (hours)"
         }
       }
@@ -21,7 +20,6 @@
         "title": "HA Library Tracker – Settings",
         "data": {
           "google_books_api_key": "Google Books API key (optional)",
-          "notify_service": "Notify service for new-release alerts",
           "author_check_interval_hours": "Author check interval (hours)"
         }
       }
