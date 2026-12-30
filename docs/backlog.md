@@ -7,6 +7,12 @@ nur eine Merkliste, damit nichts verloren geht.
 
 ## Erledigt
 
+- ~~Stabilisierung v0.19.1~~ — umgesetzt 2026-12-30: Panel-Registrierung
+  gegen erneutes Laden im selben Dokument abgesichert (Browser-Fehler
+  "CustomElementRegistry: name already used"), alte lokale Cover-Datei
+  wird auch beim Ändern/Leeren von `cover_url` über das Bearbeiten-
+  Formular gelöscht (Restlücke aus PR #36), wirkungslose Einstellung
+  `notify_service` entfernt, zwei rote Tests im Autoren-Check repariert.
 - ~~Autoren-Neuerscheinungen: Push-Benachrichtigung durch dauerhafte
   Liste ersetzt~~ — umgesetzt 2026-11-18 via Issue #41, v0.19.0. Nutzer-
   Feedback nach dem ersten Live-Einsatz von PR #40: Push-Benachrichtigung
@@ -284,15 +290,10 @@ nur eine Merkliste, damit nichts verloren geht.
 
 ## Offen
 
-- **Browser-Fehler "CustomElementRegistry: name already used"**
-  (beiläufig in Debug-Logs vom 2026-10-01 entdeckt, nicht weiter
-  untersucht): `frontend.js` meldete einmalig `Error: Failed to execute
-  'define' on 'CustomElementRegistry': the name "library-tracker-panel"
-  has already been used with this registry` — deutet darauf hin, dass
-  das Panel-Modul im selben Browser/Tab mehrfach registriert wurde (z. B.
-  durch zwei offene Tabs oder ein erneutes Laden ohne vollen Seiten-
-  Reload). Kein bekannter funktionaler Schaden bisher beobachtet, aber
-  noch nicht root-caused.
+- **Export/Backup (CSV/JSON)** — Vorschlag, noch nicht beauftragt:
+  Die Bibliothek (Bücher, Autoren, Status/Bewertungen) als CSV- oder
+  JSON-Datei exportieren, sodass die Sammlung gesichert und bei Bedarf
+  migriert werden kann.
 - **Serien-seriesId-API-Einschränkung** (Ursprungs-Recherche vom
   2026-09-10, weiterhin relevant für Issue #12): kein Google-Books-API-
   Endpunkt, um nach allen Büchern einer `seriesId` zu suchen, keine
