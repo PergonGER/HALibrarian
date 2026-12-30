@@ -11,6 +11,12 @@ Google hat Jules eingestellt. Keine Issues, Labels oder `@jules`-Kommentare mehr
 
 Bei fachlichen Unklarheiten entscheidet Mads. Welche KI schreibt und welche prüft, darf von PR zu PR wechseln.
 
+## Regeln
+
+- Technische Annahmen, die nicht am echten Datenformat, an der API oder am Code geprüft wurden, als unverifiziert kennzeichnen statt raten: im Code-Kommentar und in der PR-Beschreibung bzw. in `docs/`.
+- Breite `except Exception`-Blöcke brauchen einen Begründungskommentar.
+- Fassen zwei offene PRs dieselben Dateien an, nacheinander mergen: erst den einen, dann den zweiten auf den neuen Stand von `main` bringen und erneut prüfen.
+
 ## Versionierung
 
 `custom_components/library_tracker/manifest.json` → `version`; eine Änderung auf `main` erzeugt automatisch ein Release:
