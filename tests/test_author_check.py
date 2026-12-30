@@ -23,7 +23,12 @@ from custom_components.library_tracker.db import LibraryTrackerDatabase
 
 @pytest.fixture
 def mock_hass() -> HomeAssistant:
-    """Fixture providing a mock HomeAssistant instance with database initialized."""
+    """Fixture providing a mock HomeAssistant instance with database initialized.
+
+    Die HTTP-Session wird gemockt: `async_check_author_releases` holt sie
+    über `async_get_clientsession(hass)`; ohne Mock greift die
+    Netzwerk-Integration und wirft KeyError 'network'.
+    """
     hass = MagicMock(spec=HomeAssistant)
     hass.data = {}
     hass.config = MagicMock()
@@ -31,7 +36,13 @@ def mock_hass() -> HomeAssistant:
     hass.services.async_call = AsyncMock()
     hass.bus = MagicMock()
 
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with (
+        tempfile.TemporaryDirectory() as tmpdir,
+        patch(
+            "custom_components.library_tracker.async_get_clientsession",
+            return_value=MagicMock(),
+        ),
+    ):
         hass.config.path.side_effect = lambda *args: str(Path(tmpdir) / Path(*args)) if args else tmpdir
         db_path = str(Path(tmpdir) / "test.db")
         db = LibraryTrackerDatabase(db_path)
