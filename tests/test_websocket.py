@@ -933,6 +933,178 @@ async def test_ws_books_delete_removes_local_cover_file(
     assert not cover_file.exists(), "cover file must be removed when its book is deleted"
 
 
+async def _add_book_with_uploaded_cover(
+    mock_hass: HomeAssistant, conn: MagicMock, isbn: str, title: str
+) -> tuple[int, Path]:
+    """Helper: add a book, upload a local cover file, return (book_id, file)."""
+    import base64
+
+    from custom_components.library_tracker.const import COVERS_DIR_NAME, COVERS_URL_BASE
+
+    await inspect.unwrap(ws_books_add)(
+        mock_hass,
+        conn,
+        {
+            "id": 1,
+            "type": "library_tracker/books/add",
+            "isbn": isbn,
+            "title": title,
+            "author": "Author",
+            "status": "ungelesen",
+        },
+    )
+    book_id = conn.send_result.call_args[0][1]["id"]
+
+    conn.reset_mock()
+    await inspect.unwrap(ws_books_upload_cover)(
+        mock_hass,
+        conn,
+        {
+            "id": 2,
+            "type": "library_tracker/books/upload_cover",
+            "book_id": book_id,
+            "image_data": base64.b64encode(b"cover-bytes").decode("utf-8"),
+        },
+    )
+    cover_url = conn.send_result.call_args[0][1]["cover_url"]
+    covers_dir = Path(mock_hass.config.path(COVERS_DIR_NAME))
+    cover_file = covers_dir / cover_url.replace(f"{COVERS_URL_BASE}/", "")
+    assert cover_file.exists()
+    return book_id, cover_file
+
+
+@pytest.mark.asyncio
+async def test_ws_books_update_cover_changed_removes_old_file(
+    mock_hass: HomeAssistant,
+) -> None:
+    """Changing cover_url to a remote URL must remove the old local file."""
+    conn = MagicMock()
+    book_id, cover_file = await _add_book_with_uploaded_cover(
+        mock_hass, conn, "9781111111001", "Cover Change"
+    )
+
+    conn.reset_mock()
+    await inspect.unwrap(ws_books_update)(
+        mock_hass,
+        conn,
+        {
+            "id": 3,
+            "type": "library_tracker/books/update",
+            "book_id": book_id,
+            "cover_url": "https://covers.example.com/new-cover.jpg",
+        },
+    )
+    conn.send_result.assert_called_once()
+    assert not cover_file.exists(), "old local cover must be removed when cover_url changes"
+
+
+@pytest.mark.asyncio
+async def test_ws_books_update_cover_cleared_removes_old_file(
+    mock_hass: HomeAssistant,
+) -> None:
+    """Clearing cover_url (empty string) must remove the old local file."""
+    conn = MagicMock()
+    book_id, cover_file = await _add_book_with_uploaded_cover(
+        mock_hass, conn, "9781111111002", "Cover Cleared"
+    )
+
+    conn.reset_mock()
+    await inspect.unwrap(ws_books_update)(
+        mock_hass,
+        conn,
+        {
+            "id": 3,
+            "type": "library_tracker/books/update",
+            "book_id": book_id,
+            "cover_url": "",
+        },
+    )
+    conn.send_result.assert_called_once()
+    assert not cover_file.exists(), "old local cover must be removed when cover_url is cleared"
+
+
+@pytest.mark.asyncio
+async def test_ws_books_update_cover_unchanged_keeps_file(
+    mock_hass: HomeAssistant,
+) -> None:
+    """Re-sending the same cover_url (e.g. with another field changed)
+    must NOT remove the file - it is still in use."""
+    conn = MagicMock()
+    from custom_components.library_tracker.const import COVERS_URL_BASE
+
+    book_id, cover_file = await _add_book_with_uploaded_cover(
+        mock_hass, conn, "9781111111003", "Cover Unchanged"
+    )
+    current_cover_url = f"{COVERS_URL_BASE}/{cover_file.name}"
+
+    conn.reset_mock()
+    await inspect.unwrap(ws_books_update)(
+        mock_hass,
+        conn,
+        {
+            "id": 3,
+            "type": "library_tracker/books/update",
+            "book_id": book_id,
+            "status": "gelesen",
+            "cover_url": current_cover_url,
+        },
+    )
+    conn.send_result.assert_called_once()
+    assert cover_file.exists(), "unchanged cover_url must not delete the local file"
+
+
+@pytest.mark.asyncio
+async def test_ws_books_update_without_cover_url_keeps_file(
+    mock_hass: HomeAssistant,
+) -> None:
+    """An update that does not pass cover_url at all must not delete anything."""
+    conn = MagicMock()
+    book_id, cover_file = await _add_book_with_uploaded_cover(
+        mock_hass, conn, "9781111111004", "Cover Not Passed"
+    )
+
+    conn.reset_mock()
+    await inspect.unwrap(ws_books_update)(
+        mock_hass,
+        conn,
+        {
+            "id": 3,
+            "type": "library_tracker/books/update",
+            "book_id": book_id,
+            "status": "gelesen",
+        },
+    )
+    conn.send_result.assert_called_once()
+    assert cover_file.exists(), "update without cover_url must not delete the local file"
+
+
+@pytest.mark.asyncio
+async def test_ws_books_update_failure_keeps_file(mock_hass: HomeAssistant) -> None:
+    """If the update fails, the old local cover file must stay - the new
+    cover_url was never persisted, so deleting would orphan the book."""
+    conn = MagicMock()
+    book_id, cover_file = await _add_book_with_uploaded_cover(
+        mock_hass, conn, "9781111111005", "Cover Update Fails"
+    )
+    db = mock_hass.data[DOMAIN]["db"]
+
+    conn.reset_mock()
+    with patch.object(db, "update_book", side_effect=RuntimeError("db boom")):
+        await inspect.unwrap(ws_books_update)(
+            mock_hass,
+            conn,
+            {
+                "id": 3,
+                "type": "library_tracker/books/update",
+                "book_id": book_id,
+                "cover_url": "https://covers.example.com/new-cover.jpg",
+            },
+        )
+    conn.send_error.assert_called_once()
+    assert conn.send_result.call_count == 0
+    assert cover_file.exists(), "failed update must not delete the local cover file"
+
+
 @pytest.mark.asyncio
 async def test_ws_books_upload_cover_errors(mock_hass: HomeAssistant) -> None:
     """Test ws_books_upload_cover error scenarios."""

@@ -248,6 +248,18 @@ async def ws_books_update(
         clear_rating = "rating" in msg and msg["rating"] is None
         rating = msg.get("rating") if not clear_rating else None
 
+        # Remember the previous cover URL so a locally uploaded cover file
+        # can be cleaned up after a successful change/clear (see
+        # _delete_cover_file_if_local). Only relevant when the caller
+        # actually passes cover_url - an update without it must never
+        # delete anything.
+        old_cover_url: str | None = None
+        cover_url_changed = False
+        if "cover_url" in msg:
+            existing = await hass.async_add_executor_job(db.get_book, book_id)
+            old_cover_url = existing["cover_url"] if existing else None
+            cover_url_changed = msg["cover_url"] != old_cover_url
+
         updated = await hass.async_add_executor_job(
             db.update_book,
             book_id,
@@ -264,6 +276,14 @@ async def ws_books_update(
                 msg["id"], "not_found", f"Book with id {book_id} not found"
             )
             return
+
+        # Only delete the old file once the update succeeded - if it
+        # failed, the old cover_url is still the one in use.
+        if cover_url_changed and old_cover_url:
+            covers_dir = hass.config.path(COVERS_DIR_NAME)
+            await hass.async_add_executor_job(
+                _delete_cover_file_if_local, covers_dir, old_cover_url
+            )
 
         connection.send_result(msg["id"], updated)
     except Exception as err:
