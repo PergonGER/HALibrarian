@@ -2055,8 +2055,9 @@ class LibraryTrackerPanel extends HTMLElement {
 }
 
 // Nur definieren, wenn der Name noch nicht registriert ist — sonst wirft
-// die Registry "name already used", wenn das Modul mehrfach geladen wird
-// (z. B. zwei offene Tabs oder erneutes Laden ohne vollen Seiten-Reload).
+// die Registry "name already used", wenn das Modul im selben Dokument
+// erneut geladen wird (z. B. nach einem Update mit neuer Cache-Bust-URL,
+// ohne die Seite neu zu laden). Bis zum Neuladen bleibt die alte Version aktiv.
 if (!customElements.get("library-tracker-panel")) {
   customElements.define("library-tracker-panel", LibraryTrackerPanel);
 }
